@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound it out</title>
+<meta name="claude:search" content="A phonics practice app for young children learning to read and spell English. A cartoon teacher introduces each letter and its sound, then the child reads words by tapping sound tiles and spells words she hears with letter tiles, earning stars and stickers. Bright, playful phone layout with a parent corner for progress. Also called a blending and spelling game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#1F2A5C;--soft:#3A4675;--sky:#EAF4FF;--sun:#FFB020;--mint:#7FD6C2;--ok:#1B7F4F;--no:#C8321F;--line:#B5C1DB;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--sky);color:var(--ink);font-family:Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:var(--ink);cursor:pointer}
+h1,h2{font-family:'Baloo 2',sans-serif;margin:0;line-height:1.15}
+.screen{display:none;max-width:480px;margin:0 auto;min-height:100vh;padding:20px 18px 24px;flex-direction:column;gap:16px}
+.screen.on{display:flex}
+.card{background:#fff;border-radius:22px;padding:16px}
+.big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px;box-shadow:0 5px 0 var(--ink)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.ico{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.top{display:flex;align-items:center;gap:12px}
+.back{width:46px;height:46px;border-radius:50%;border:none;background:#fff;font-size:22px;font-weight:600;flex-shrink:0}
+.btn{min-height:54px;border-radius:16px;border:3px solid var(--ink);background:#fff;font-size:16px;font-weight:600;padding:0 14px}
+.sub{color:var(--soft);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<style>
+.lv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;background:none;padding:8px;border-radius:14px;font-size:16px}
+.lv.cur{background:#FFF3D6}
+.lv .n{width:38px;height:38px;border-radius:50%;background:#DDE6F5;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.lv.cur .n{background:var(--sun);border:2px solid var(--ink)}
+</style>
+<section class="screen on" id="home">
+  <div class="top" style="justify-content:space-between">
+    <div><h1 style="font-size:34px;font-weight:800">Sound it out</h1><div class="sub">Pick a game to play today</div></div>
+    <div class="card" style="padding:8px 14px;border-radius:999px;font-weight:600">⭐ <span id="starCount">0</span></div>
+  </div>
+  <button class="big" data-go="teach"><span class="ico" style="background:#FFD1DC">👩‍🏫</span><span><b style="font-family:'Baloo 2';font-size:24px">Learn with teacher</b><br><span class="sub">Meet each letter and its sound</span></span></button>
+  <button class="big" data-go="read"><span class="ico" style="background:var(--sun)">📖</span><span><b style="font-family:'Baloo 2';font-size:24px">Read it</b><br><span class="sub">See a word, tap the sounds, say it</span></span></button>
+  <button class="big" data-go="spell"><span class="ico" style="background:var(--mint)">✏️</span><span><b style="font-family:'Baloo 2';font-size:24px">Spell it</b><br><span class="sub">Hear a word, build it letter by letter</span></span></button>
+  <div class="card">
+    <h2 style="font-size:20px;margin-bottom:6px">Your word ladder</h2>
+    <div id="ladder"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <button class="btn" data-go="stickers">🎁 My stickers</button>
+    <button class="btn" data-go="parent">🔒 Parent corner</button>
+  </div>
+</section>
+
+<!-- TEACHER -->
+<style>
+#letterStrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+#letterStrip button{min-width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:600;flex-shrink:0}
+#letterStrip button.done{background:#D5F0E1;border-color:var(--ok)}
+#letterStrip button.cur{background:var(--sun);border-color:var(--ink)}
+.bubble{background:#fff;border-radius:20px;padding:14px;font-size:17px;flex:1}
+#trace{width:100%;height:220px;border-radius:18px;background:#fff;border:3px dashed var(--line);touch-action:none;display:block}
+.pic{flex:1;border:3px solid var(--ink);background:#fff;border-radius:18px;padding:10px 4px;font-size:15px;font-weight:600;min-height:92px}
+.pic span{display:block;font-size:38px;line-height:1.2}
+.pic.good{background:#D5F0E1;border-color:var(--ok)}.pic.bad{background:#FBDAD4;border-color:var(--no)}
+</style>
+<section class="screen" id="teach">
+  <div class="top"><button class="back" data-go="home" aria-label="Back to home">‹</button><h1 style="font-size:26px;font-weight:800">Learn with teacher</h1></div>
+  <div id="letterStrip"></div>
+  <div class="top" style="align-items:flex-start">
+    <svg width="74" height="84" viewBox="0 0 74 84" role="img" aria-label="Teacher"><circle cx="37" cy="14" r="11" fill="#5B3A29"/><circle cx="37" cy="42" r="27" fill="#F2C9A0"/><path d="M10 40c0-20 12-27 27-27s27 7 27 27c-8-10-18-14-27-14s-19 4-27 14z" fill="#5B3A29"/><circle cx="27" cy="44" r="8" fill="none" stroke="#1F2A5C" stroke-width="2.5"/><circle cx="47" cy="44" r="8" fill="none" stroke="#1F2A5C" stroke-width="2.5"/><path d="M35 44h4" stroke="#1F2A5C" stroke-width="2.5"/><circle cx="27" cy="44" r="2.2" fill="#1F2A5C"/><circle cx="47" cy="44" r="2.2" fill="#1F2A5C"/><path d="M28 57c5 5 13 5 18 0" fill="none" stroke="#C8321F" stroke-width="3" stroke-linecap="round"/><path d="M14 80c2-10 12-14 23-14s21 4 23 14z" fill="#7FD6C2"/></svg>
+    <div class="bubble"><span id="tSay"></span><br><button class="btn" id="tHear" style="margin-top:10px;background:var(--sun)">🔊 Hear the sound</button></div>
+  </div>
+  <div>
+    <div class="top" style="justify-content:space-between;margin-bottom:6px"><b>Trace it with your finger</b><button class="btn" id="tClear" style="min-height:44px">Clear</button></div>
+    <canvas id="trace" width="440" height="220"></canvas>
+  </div>
+  <div><b>Tap a picture to hear the word</b><div id="tWords" style="display:flex;gap:10px;margin-top:8px"></div></div>
+  <div class="card"><b id="qPrompt"></b><div id="tQuiz" style="display:flex;gap:10px;margin-top:10px"></div><div id="qMsg" style="margin-top:10px;font-weight:600;min-height:22px"></div></div>
+  <button class="btn" id="tNext" style="background:var(--mint)">Next letter ›</button>
+</section>
+
+<!-- READ -->
+<style>
+.bar{flex:1;height:14px;border-radius:999px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);border-radius:999px;transition:width .3s}
+.tiles{display:flex;gap:8px;justify-content:center}
+.tile{flex:1;max-width:92px;height:100px;border-radius:18px;border:3px solid var(--ink);background:#fff;font-size:52px;font-weight:600;padding:0}
+.tile.hit{background:var(--mint)}
+.yes{background:var(--ok);color:#fff;border:none;font-size:18px;min-height:62px}.nope{background:var(--no);color:#fff;border:none;font-size:18px;min-height:62px}
+</style>
+<section class="screen" id="read">
+  <div class="top"><button class="back" data-go="home" aria-label="Back to home">‹</button><div class="bar"><i id="rBar" style="width:0"></i></div><b id="rCount"></b></div>
+  <h1 style="font-size:26px;font-weight:800">Tap each sound, then say the word</h1>
+  <div class="card" style="border:3px solid var(--ink);padding:22px 12px">
+    <div class="tiles" id="rTiles"></div>
+    <div id="rPic" style="text-align:center;font-size:64px;min-height:84px;margin-top:10px"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <button class="btn" id="rSlow">🔉 Hear it slow</button>
+    <button class="btn" id="rWord">🔊 Hear the word</button>
+  </div>
+  <div class="card" style="margin-top:auto">
+    <div class="sub" style="text-align:center;margin-bottom:10px" id="rMsg">Grown-up: did she read it right?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <button class="btn nope" id="rNo">✕ Try again</button>
+      <button class="btn yes" id="rYes">✓ Got it</button>
+    </div>
+  </div>
+</section>
+
+<!-- SPELL -->
+<style>
+.slots{display:flex;gap:8px;justify-content:center}
+.slot{flex:1;max-width:72px;height:76px;border-radius:16px;background:#EEF2FA;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600}
+.slot.ok{background:#D5F0E1;border-color:var(--ok)}.slot.next{border-color:var(--ink);background:#fff}
+.slot.bad{background:#FBDAD4;border:3px dashed var(--no);color:#8F2012;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#sKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#sKeys button{height:70px;border-radius:18px;border:3px solid var(--ink);background:#fff;box-shadow:0 4px 0 var(--ink);font-size:34px;font-weight:600;padding:0}
+#sKeys button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+</style>
+<section class="screen" id="spell">
+  <div class="top"><button class="back" data-go="home" aria-label="Back to home">‹</button><div class="bar"><i id="sBar" style="width:0;background:var(--mint)"></i></div><b id="sCount"></b></div>
+  <h1 style="font-size:26px;font-weight:800">Listen, then build the word</h1>
+  <div class="top">
+    <button id="sPlay" aria-label="Play the word" style="width:84px;height:84px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);box-shadow:0 5px 0 var(--ink);font-size:36px;flex-shrink:0">🔊</button>
+    <button class="btn" id="sSlow" style="flex:1">Say it slowly</button>
+  </div>
+  <div class="card" style="border:3px solid var(--ink)">
+    <div class="slots" id="sSlots"></div>
+    <div id="sMsg" style="margin-top:12px;font-weight:600;text-align:center;min-height:24px"></div>
+  </div>
+  <div style="margin-top:auto"><div class="sub" style="text-align:center;margin-bottom:10px">Tap a letter for the next sound</div><div id="sKeys"></div></div>
+</section>
+
+<!-- DONE -->
+<section class="screen" id="done" style="align-items:center;justify-content:center;text-align:center">
+  <div style="font-size:90px">🎉</div>
+  <h1 style="font-size:36px;font-weight:800">Well done!</h1>
+  <div style="font-size:20px" id="dMsg"></div>
+  <div id="dSticker" style="font-size:18px;font-weight:600"></div>
+  <button class="btn" data-go="home" style="background:var(--sun);min-width:200px">Back to home</button>
+</section>
+
+<!-- STICKERS -->
+<style>#stGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}#stGrid div{aspect-ratio:1;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}#stGrid div.lock{background:#DDE6F5;font-size:20px;color:var(--soft)}</style>
+<section class="screen" id="stickers">
+  <div class="top"><button class="back" data-go="home" aria-label="Back to home">‹</button><h1 style="font-size:26px;font-weight:800">My stickers</h1></div>
+  <div class="sub" id="stMsg"></div>
+  <div id="stGrid"></div>
+</section>
+
+<!-- PARENT -->
+<style>.stat{background:var(--sky);border-radius:16px;padding:12px 6px;text-align:center}.stat b{display:block;font-family:'Baloo 2';font-size:28px;line-height:1}.row{display:flex;justify-content:space-between;align-items:center;min-height:48px;gap:12px}select{font:inherit;font-weight:600;color:var(--ink);padding:8px;border-radius:10px;border:2px solid var(--line);background:#fff}</style>
+<section class="screen" id="parent" style="background:#fff">
+  <div class="top"><button class="back" data-go="home" aria-label="Back to home" style="background:var(--sky)">‹</button><h1 style="font-size:26px;font-weight:800">Parent corner</h1></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+    <div class="stat"><b id="pRead">0</b><span class="sub" style="font-size:13px">words read</span></div>
+    <div class="stat"><b id="pSpell">0</b><span class="sub" style="font-size:13px">words spelled</span></div>
+    <div class="stat"><b id="pLet">0</b><span class="sub" style="font-size:13px">letters learned</span></div>
+  </div>
+  <div><h2 style="font-size:20px">Words to revisit</h2><div class="sub" style="margin:4px 0 8px">These come back more often until she gets them right.</div><div id="pTricky"></div></div>
+  <div>
+    <h2 style="font-size:20px">Settings</h2>
+    <div class="row"><label for="pLen">Words per session</label><select id="pLen"><option>5</option><option>10</option><option>15</option></select></div>
+    <div class="row"><label for="pVoice">Voice speed</label><select id="pVoice"><option value="0.6">Slow</option><option value="0.8">Normal</option><option value="1">Fast</option></select></div>
+    <div class="row"><span>Start again from zero</span><button class="btn" id="pReset" style="min-height:44px">Reset progress</button></div>
+  </div>
+  <div class="sub" style="font-size:14px">Letter sounds are spoken by this device's built-in voice, so some are only approximate. Progress is saved on this device only.</div>
+</section>
+
+<div id="confetti" style="position:fixed;inset:0;pointer-events:none;overflow:hidden"></div>
+<style>#confetti span{position:absolute;top:-40px;font-size:26px;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}</style>
+
+<script>
+// ---------- data ----------
+const LEVELS=[
+{name:'3 sounds',eg:'cat, sun, pin',words:'cat sat mat pat hat bat rat fan man pan can van ran tap map cap nap lap bag tag wag dad sad mad jam ham pen hen ten men bed red fed leg peg net wet jet pet vet web pin tin bin win fin sit hit bit fit lip tip zip dip pig dig big wig kid lid six mix dog log fog hop top mop pop hot pot dot cot box fox sun run bun fun bus cup pup mug bug hug rug jug nut cut hut mud tub'},
+{name:'4 sounds',eg:'frog, stop, hand',words:'frog stop spot flag clap crab drum plug swim slip trip grab flat step spin snap skip sled plum glad twin trap drop club flip slug snip stem pram grin hand sand band land pond bend send wind jump bump lamp camp damp tent dent went nest best rest vest west fast last mist list lost dust must milk silk help gift lift soft belt melt desk mask task gulp bulb golf held kept wept'},
+{name:'5 sounds',eg:'stamp, plant, crisp',words:'stamp plant crisp frost blend spend stand brand grand print stump clamp tramp crust trust twist drift swift slept crept blast blunt grunt spilt scalp stomp plump clump grasp clasp blond spent slump craft draft cramp trend brisk flint glint stunt'},
+{name:'Two letters, one sound',eg:'ship, chat, rain',words:'sh-i-p sh-o-p sh-e-d sh-u-t f-i-sh d-i-sh w-i-sh r-u-sh c-a-sh sh-e-ll ch-i-p ch-o-p ch-i-n ch-a-t r-i-ch m-u-ch s-u-ch l-u-n-ch b-e-n-ch th-i-n th-a-t th-i-s th-e-m w-i-th m-o-th b-a-th p-a-th d-u-ck s-o-ck r-o-ck k-i-ck p-a-ck n-e-ck b-a-ck l-o-ck s-i-ng r-i-ng k-i-ng l-o-ng s-o-ng w-i-ng b-e-ll h-i-ll d-o-ll o-ff m-e-ss b-u-zz r-ai-n t-ai-l s-ai-l n-ai-l m-ai-n w-ai-t p-ai-n f-ee-t s-ee b-ee t-r-ee s-l-ee-p g-r-ee-n k-ee-p w-ee-k s-ee-d n-ee-d m-oo-n f-oo-d z-oo b-oo-t s-p-oo-n r-oo-m c-oo-l p-oo-l b-oa-t c-oa-t g-oa-t r-oa-d s-oa-p t-oa-d c-ar f-ar j-ar s-t-ar p-ar-k d-ar-k f-ar-m c-ar-d'}
+].map(l=>({...l,words:l.words.split(' ')}));
+// what the device voice says for each sound (approximate)
+const SOUND={a:'aah',e:'eh',i:'ih',o:'awe',u:'uh',s:'sss',t:'tuh',p:'puh',n:'nnn',m:'mmm',d:'duh',g:'guh',c:'kuh',k:'kuh',r:'rrr',h:'huh',b:'buh',f:'fff',l:'lll',j:'juh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz',qu:'kwuh',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ng:'ing',ll:'lll',ff:'fff',ss:'sss',zz:'zzz',ai:'ay',ee:'ee',oo:'ooh',oa:'oh',ar:'are'};
+const PIC={cat:'🐱',hat:'🎩',bat:'🦇',rat:'🐀',man:'👨',pan:'🍳',van:'🚐',map:'🗺️',cap:'🧢',bag:'👜',pen:'🖊️',hen:'🐔',bed:'🛏️',leg:'🦵',net:'🥅',jet:'✈️',web:'🕸️',pin:'📌',pig:'🐷',lip:'👄',dog:'🐶',fox:'🦊',box:'📦',sun:'☀️',bus:'🚌',cup:'🥤',mug:'☕',bug:'🐛',nut:'🥜',hug:'🤗',ten:'🔟',zip:'🤐',frog:'🐸',flag:'🚩',crab:'🦀',drum:'🥁',plug:'🔌',hand:'✋',lamp:'💡',tent:'⛺',nest:'🪺',milk:'🥛',gift:'🎁',mask:'🎭',wind:'🌬️',swim:'🏊',clap:'👏',plant:'🪴',ship:'🚢',fish:'🐟',duck:'🦆',sock:'🧦',rock:'🪨',ring:'💍',king:'🤴',bell:'🔔',rain:'🌧️',tree:'🌳',bee:'🐝',moon:'🌙',spoon:'🥄',boat:'⛵',goat:'🐐',soap:'🧼',car:'🚗',star:'⭐',shell:'🐚',lock:'🔒',feet:'🦶',zoo:'🦁',boot:'🥾',coat:'🧥',jar:'🫙',chin:'🧔',bath:'🛁',sleep:'😴',farm:'🚜',food:'🍲',doll:'🪆',shop:'🏪'};
+const LETTERS=[
+['s','sun ☀️','sock 🧦','snake 🐍'],['a','apple 🍎','ant 🐜','axe 🪓'],['t','tent ⛺','tiger 🐯','tap 🚰'],['p','pig 🐷','pen 🖊️','pan 🍳'],['i','insect 🐞','ink 🖋️','iguana 🦎'],['n','nest 🪺','nut 🥜','nose 👃'],
+['m','moon 🌙','milk 🥛','monkey 🐒'],['d','dog 🐶','duck 🦆','drum 🥁'],['g','goat 🐐','gift 🎁','grapes 🍇'],['o','octopus 🐙','orange 🍊','ox 🐂'],['c','cat 🐱','car 🚗','cup 🥤'],['k','king 🤴','key 🔑','kite 🪁'],
+['e','egg 🥚','elephant 🐘','envelope ✉️'],['u','umbrella ☂️','up ⬆️','upside-down 🙃'],['r','rain 🌧️','ring 💍','rabbit 🐰'],['h','hat 🎩','hen 🐔','hand ✋'],['b','bus 🚌','bee 🐝','ball ⚽'],['f','fish 🐟','fox 🦊','frog 🐸'],
+['l','lamp 💡','lion 🦁','leg 🦵'],['j','jar 🫙','jet ✈️','juice 🧃'],['v','van 🚐','vest 🦺','violin 🎻'],['w','web 🕸️','watch ⌚','worm 🪱'],['x','box 📦','fox 🦊','six 6️⃣'],['y','yo-yo 🪀','yellow 💛','yarn 🧶'],
+['z','zebra 🦓','zoo 🦁','zero 0️⃣'],['qu','queen 👸','question ❓','quack 🦆'],['sh','ship 🚢','shell 🐚','shoe 👟'],['ch','cheese 🧀','chick 🐥','chair 🪑'],['th','thumb 👍','three 3️⃣','thunder ⛈️']
+].map(([g,...w])=>({g,words:w.map(x=>{const i=x.lastIndexOf(' ');return{w:x.slice(0,i),e:x.slice(i+1)}})}));
+const STICKERS='🦄 🐼 🌈 🦋 🍦 🐬 🚀 🎈 🐧 🌻 🧁 🦁 🐙 🎠 🍓 🐢 🪁 🐨 🍭 🦊 🐝 🌟 🐳 🎨 🐰 🍉 🦜 🏰 🐞 👑'.split(' ');
+
+// ---------- state ----------
+const KEY='phonics1';
+let S={stars:0,level:0,read:{},spell:{},miss:{},letters:[],letterIdx:0,len:10,rate:0.8};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const parts=w=>w.includes('-')?w.split('-'):[...w];
+const plain=w=>w.replace(/-/g,'');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- voice ----------
+function speak(text,rate){
+  if(window.AndroidTTS){try{AndroidTTS.speak(String(text),rate||S.rate)}catch(e){}return}
+  try{
+    const sy=window.speechSynthesis;if(!sy)return;
+    sy.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=sy.getVoices().find(v=>/^en[-_]GB/i.test(v.lang))||sy.getVoices().find(v=>/^en/i.test(v.lang));
+    if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=rate||S.rate;sy.speak(u);
+  }catch(e){}
+}
+const saySound=g=>speak(SOUND[g]||g,Math.min(S.rate,0.8));
+const sayWord=w=>speak(plain(w));
+const saySlow=w=>speak(parts(w).map(g=>SOUND[g]||g).join('. ')+'. '+plain(w),0.6);
+
+// ---------- navigation ----------
+function go(id){
+  try{window.AndroidTTS?AndroidTTS.stop():speechSynthesis.cancel()}catch(e){}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+  ({home:drawHome,teach:drawTeach,read:()=>startSession('read'),spell:()=>startSession('spell'),stickers:drawStickers,parent:drawParent}[id]||(()=>{}))();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+function confetti(){
+  const c=$('confetti');
+  for(let i=0;i<22;i++){const s=document.createElement('span');s.textContent=['⭐','🎉','✨','🌟'][i%4];s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*0.5+'s';c.appendChild(s);setTimeout(()=>s.remove(),2400)}
+}
+function addStar(){const before=Math.floor(S.stars/10);S.stars++;save();return Math.floor(S.stars/10)>before}
+
+// ---------- home ----------
+function drawHome(){
+  $('starCount').textContent=S.stars;
+  $('ladder').innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const got=l.words.filter(w=>S.read[w]||S.spell[w]).length;
+    const b=document.createElement('button');b.className='lv'+(i===S.level?' cur':'');
+    b.innerHTML=`<span class="n">${i+1}</span><span style="flex:1"><b>${l.name}</b><br><span class="sub" style="font-size:14px">${l.eg}</span></span><span style="font-size:14px;font-weight:600">${got} of ${l.words.length}</span>`;
+    b.onclick=()=>{S.level=i;save();drawHome()};
+    $('ladder').appendChild(b);
+  });
+}
+
+// ---------- teacher ----------
+let tctx,drawing=false;
+function drawTeach(){
+  const L=LETTERS[S.letterIdx],snd=SOUND[L.g];
+  const strip=$('letterStrip');strip.innerHTML='';
+  LETTERS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.g;b.className=(i===S.letterIdx?'cur':S.letters.includes(x.g)?'done':'');b.onclick=()=>{S.letterIdx=i;save();drawTeach()};strip.appendChild(b);if(i===S.letterIdx)setTimeout(()=>b.scrollIntoView({inline:'center',block:'nearest'}),0)});
+  const ends=L.g==='x';
+  $('tSay').innerHTML=`This is <b style="font-size:26px">${L.g}</b>. Listen to its sound, like ${ends?'at the end of':'at the start of'} <b>${L.words[0].w}</b>.`;
+  $('tHear').onclick=()=>speak(`${snd}. ${snd}. Like in ${L.words[0].w}.`,0.7);
+  // trace canvas
+  const cv=$('trace');tctx=cv.getContext('2d');
+  const clear=()=>{tctx.clearRect(0,0,cv.width,cv.height);tctx.fillStyle='#DDE6F5';tctx.font='600 190px Lexend, sans-serif';tctx.textAlign='center';tctx.textBaseline='middle';tctx.fillText(L.g,cv.width/2,cv.height/2-8)};
+  clear();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(clear);
+  $('tClear').onclick=clear;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{drawing=true;const[x,y]=pos(e);tctx.beginPath();tctx.moveTo(x,y);tctx.strokeStyle='#FF8A1F';tctx.lineWidth=14;tctx.lineCap='round';tctx.lineJoin='round'};
+  cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);tctx.lineTo(x,y);tctx.stroke()};
+  cv.onpointerup=cv.onpointerleave=()=>{drawing=false};
+  // picture words
+  $('tWords').innerHTML='';
+  L.words.forEach(x=>{const b=document.createElement('button');b.className='pic';b.innerHTML=`<span>${x.e}</span>${x.w}`;b.onclick=()=>speak(x.w);$('tWords').appendChild(b)});
+  // quick check
+  $('qPrompt').textContent=ends?'Which one ends with this sound?':'Which one starts with this sound?';
+  $('qMsg').textContent='';
+  const right=L.words[Math.random()*3|0];
+  const others=shuffle(LETTERS.filter(x=>x.g!=='x'&&x.g!==L.g&&x.g[0]!==L.g[0]&&!(L.g==='c'&&x.g==='k')&&!(L.g==='k'&&(x.g==='c'||x.g==='qu'))&&!(L.g==='qu'&&(x.g==='k'||x.g==='c'))&&!(ends&&(x.g==='f'||x.g==='b')))).slice(0,2).map(x=>x.words[Math.random()*3|0]);
+  $('tQuiz').innerHTML='';
+  shuffle([right,...others]).forEach(x=>{const b=document.createElement('button');b.className='pic';b.innerHTML=`<span>${x.e}</span>${x.w}`;
+    b.onclick=()=>{if(x===right){b.classList.add('good');$('qMsg').textContent='Yes! '+x.w+'. You got a star!';speak('Yes! '+x.w);if(!S.letters.includes(L.g)){S.letters.push(L.g);addStar();confetti()}save();$('tQuiz').querySelectorAll('button').forEach(q=>q.disabled=true)}else{b.classList.add('bad');$('qMsg').textContent='Listen again and have another go.';saySound(L.g)}};
+    $('tQuiz').appendChild(b)});
+  $('tNext').onclick=()=>{S.letterIdx=(S.letterIdx+1)%LETTERS.length;save();drawTeach();window.scrollTo(0,0)};
+}
+
+// ---------- read / spell sessions ----------
+let Q=[],qi=0,mode='',cur='',pos=0,earned=0,newSticker=false,missed=false;
+function pickWords(m){
+  const all=LEVELS[S.level].words,done=S[m];
+  const tricky=shuffle(all.filter(w=>S.miss[w]>0)).slice(0,3);
+  const fresh=shuffle(all.filter(w=>!done[w]&&!tricky.includes(w)));
+  const old=shuffle(all.filter(w=>done[w]&&!tricky.includes(w)));
+  return shuffle([...tricky,...fresh,...old].slice(0,S.len));
+}
+function startSession(m){mode=m;Q=pickWords(m);qi=0;earned=0;newSticker=false;m==='read'?showRead():showSpell()}
+function progress(){const p=m=>{$(m+'Bar').style.width=(qi/Q.length*100)+'%';$(m+'Count').textContent=Math.min(qi+1,Q.length)+' / '+Q.length};p(mode==='read'?'r':'s')}
+function finish(){
+  $('dMsg').textContent=`You earned ${earned} star${earned===1?'':'s'} today.`;
+  $('dSticker').textContent=newSticker?'You unlocked a new sticker! '+STICKERS[Math.min(Math.floor(S.stars/10),STICKERS.length)-1]:'';
+  go('done');confetti();speak('Well done!');
+}
+function nextWord(){if(!$(mode).classList.contains('on'))return;qi++;if(qi>=Q.length)return finish();mode==='read'?showRead():showSpell()}
+function win(){S[mode][cur]=(S[mode][cur]||0)+1;if(!missed&&S.miss[cur])S.miss[cur]--;earned++;if(addStar())newSticker=true;save();confetti()}
+
+function showRead(){
+  cur=Q[qi];missed=false;progress();
+  $('rPic').textContent='';$('rMsg').textContent='Grown-up: did she read it right?';
+  $('rYes').disabled=$('rNo').disabled=false;
+  const t=$('rTiles');t.innerHTML='';
+  parts(cur).forEach(g=>{const b=document.createElement('button');b.className='tile';b.textContent=g;if(g.length>1)b.style.fontSize='40px';b.onclick=()=>{b.classList.add('hit');saySound(g)};t.appendChild(b)});
+}
+$('rSlow').onclick=()=>saySlow(cur);
+$('rWord').onclick=()=>sayWord(cur);
+$('rNo').onclick=()=>{missed=true;S.miss[cur]=(S.miss[cur]||0)+1;save();$('rMsg').textContent='Nearly! Tap the sounds again, then blend them.';$('rTiles').querySelectorAll('button').forEach(b=>b.classList.remove('hit'));saySlow(cur)};
+$('rYes').onclick=()=>{$('rYes').disabled=$('rNo').disabled=true;win();$('rPic').textContent=PIC[plain(cur)]||'⭐';$('rMsg').textContent='Great reading!';sayWord(cur);setTimeout(nextWord,1700)};
+
+function showSpell(){
+  cur=Q[qi];pos=0;missed=false;progress();$('sMsg').textContent='';
+  const g=parts(cur);
+  $('sSlots').innerHTML=g.map((_,i)=>`<div class="slot${i===0?' next':''}"></div>`).join('');
+  const lvl4=S.level===3;
+  const pool=shuffle([...'aeiou',...(lvl4?['sh','ch','th','ck','ng','ai','ee','oo','oa','ar']:[]),...'bcdfghklmnprstw']).filter(x=>!g.includes(x));
+  const vow=['a','e','i','o','u'].filter(x=>!g.includes(x)).slice(0,2);
+  const keys=shuffle([...new Set([...g,...vow,...pool])].slice(0,8)).sort();
+  $('sKeys').innerHTML='';
+  keys.forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k.length>1)b.style.fontSize='28px';b.onclick=()=>tapKey(k);$('sKeys').appendChild(b)});
+  setTimeout(()=>{if($('spell').classList.contains('on'))sayWord(cur)},350);
+}
+let lockKeys=false;
+function tapKey(k){
+  if(lockKeys)return;
+  const g=parts(cur),slots=$('sSlots').children,s=slots[pos];
+  if(k===g[pos]){
+    s.textContent=k;s.className='slot ok';pos++;$('sMsg').textContent='';$('sMsg').style.color='';
+    if(pos<g.length){slots[pos].className='slot next';saySound(k)}
+    else{lockKeys=true;win();$('sMsg').textContent='You spelled '+plain(cur)+'! '+(PIC[plain(cur)]||'⭐');sayWord(cur);setTimeout(()=>{lockKeys=false;nextWord()},1700)}
+  }else{
+    if(!missed){missed=true;S.miss[cur]=(S.miss[cur]||0)+1;save()}
+    s.textContent=k;s.className='slot bad';lockKeys=true;
+    $('sMsg').style.color='#8F2012';$('sMsg').textContent='Not that one. Listen to sound '+(pos+1)+' again.';
+    saySound(g[pos]);
+    setTimeout(()=>{s.textContent='';s.className='slot next';lockKeys=false},900);
+  }
+}
+$('sPlay').onclick=()=>sayWord(cur);
+$('sSlow').onclick=()=>saySlow(cur);
+
+// ---------- stickers ----------
+function drawStickers(){
+  const n=Math.min(Math.floor(S.stars/10),STICKERS.length),left=10-S.stars%10;
+  $('stMsg').textContent=n>=STICKERS.length?'You have every sticker!':`${left} more star${left===1?'':'s'} for your next sticker.`;
+  $('stGrid').innerHTML=STICKERS.map((s,i)=>i<n?`<div>${s}</div>`:'<div class="lock">?</div>').join('');
+}
+
+// ---------- parent ----------
+let resetArmed=false;
+function drawParent(){
+  $('pRead').textContent=Object.keys(S.read).length;$('pSpell').textContent=Object.keys(S.spell).length;$('pLet').textContent=S.letters.length;
+  const t=Object.entries(S.miss).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $('pTricky').innerHTML=t.length?t.map(([w,n])=>`<div class="row" style="background:var(--sky);border-radius:14px;padding:0 14px;margin-bottom:8px"><b style="font-size:20px">${plain(w)}</b><span class="sub" style="font-size:14px">missed ${n} time${n===1?'':'s'}</span></div>`).join(''):'<div class="sub">Nothing yet. Missed words will show here.</div>';
+  $('pLen').value=S.len;$('pVoice').value=S.rate;
+  resetArmed=false;$('pReset').textContent='Reset progress';
+}
+$('pLen').onchange=e=>{S.len=+e.target.value;save()};
+$('pVoice').onchange=e=>{S.rate=+e.target.value;save();speak('This is how fast I talk.')};
+$('pReset').onclick=()=>{if(!resetArmed){resetArmed=true;$('pReset').textContent='Tap again to confirm';return}S={stars:0,level:0,read:{},spell:{},miss:{},letters:[],letterIdx:0,len:S.len,rate:S.rate};save();drawParent()};
+
+try{speechSynthesis.getVoices()}catch(e){}
+drawHome();
+</script>
+</body>
+</html>
