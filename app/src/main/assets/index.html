@@ -39,6 +39,7 @@ h1,h2{font-family:'Baloo 2',sans-serif;margin:0;line-height:1.15}
     <div><h1 style="font-size:34px;font-weight:800">Sound it out</h1><div class="sub">Pick a game to play today</div></div>
     <div class="card" style="padding:8px 14px;border-radius:999px;font-weight:600">⭐ <span id="starCount">0</span></div>
   </div>
+  <button class="big" data-go="lesson" style="background:#FFF3D6"><span class="ico" style="background:#fff">🌟</span><span><b style="font-family:'Baloo 2';font-size:24px">Today's lesson</b><br><span class="sub">Sounds, read, spell, then a sentence</span></span></button>
   <button class="big" data-go="teach"><span class="ico" style="background:#FFD1DC">👩‍🏫</span><span><b style="font-family:'Baloo 2';font-size:24px">Learn with teacher</b><br><span class="sub">Meet each letter and its sound</span></span></button>
   <button class="big" data-go="read"><span class="ico" style="background:var(--sun)">📖</span><span><b style="font-family:'Baloo 2';font-size:24px">Read it</b><br><span class="sub">See a word, tap the sounds, say it</span></span></button>
   <button class="big" data-go="spell"><span class="ico" style="background:var(--mint)">✏️</span><span><b style="font-family:'Baloo 2';font-size:24px">Spell it</b><br><span class="sub">Hear a word, build it letter by letter</span></span></button>
@@ -84,13 +85,15 @@ h1,h2{font-family:'Baloo 2',sans-serif;margin:0;line-height:1.15}
 <style>
 .bar{flex:1;height:14px;border-radius:999px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);border-radius:999px;transition:width .3s}
 .tiles{display:flex;gap:8px;justify-content:center}
-.tile{flex:1;max-width:92px;height:100px;border-radius:18px;border:3px solid var(--ink);background:#fff;font-size:52px;font-weight:600;padding:0}
+.tw{flex:1;max-width:92px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ink)}.dash{width:64%;height:6px;border-radius:3px;background:var(--ink)}
+.tile{width:100%;height:100px;border-radius:18px;border:3px solid var(--ink);background:#fff;font-size:52px;font-weight:600;padding:0}
 .tile.hit{background:var(--mint)}
 .yes{background:var(--ok);color:#fff;border:none;font-size:18px;min-height:62px}.nope{background:var(--no);color:#fff;border:none;font-size:18px;min-height:62px}
 </style>
 <section class="screen" id="read">
   <div class="top"><button class="back" data-go="home" aria-label="Back to home">‹</button><div class="bar"><i id="rBar" style="width:0"></i></div><b id="rCount"></b></div>
-  <h1 style="font-size:26px;font-weight:800">Tap each sound, then say the word</h1>
+  <h1 style="font-size:26px;font-weight:800" id="rHead">Tap each sound, then say the word</h1>
   <div class="card" style="border:3px solid var(--ink);padding:22px 12px">
     <div class="tiles" id="rTiles"></div>
     <div id="rPic" style="text-align:center;font-size:64px;min-height:84px;margin-top:10px"></div>
@@ -133,6 +136,39 @@ h1,h2{font-family:'Baloo 2',sans-serif;margin:0;line-height:1.15}
   <div style="margin-top:auto"><div class="sub" style="text-align:center;margin-bottom:10px">Tap a letter for the next sound</div><div id="sKeys"></div></div>
 </section>
 
+<!-- SPEED SOUNDS -->
+<section class="screen" id="speed">
+  <div class="top"><button class="back" data-go="home" aria-label="Back to home">‹</button><div class="bar"><i id="spBar" style="width:0"></i></div><b id="spCount"></b></div>
+  <h1 style="font-size:26px;font-weight:800">Speed sounds: say each sound</h1>
+  <button id="spCard" class="card" style="border:3px solid var(--ink);font-size:130px;font-weight:600;height:260px;line-height:1"></button>
+  <div class="sub" style="text-align:center">Tap the card to hear the sound</div>
+  <button class="btn" id="spNext" style="margin-top:auto;background:var(--mint);min-height:62px;font-size:18px">Next ›</button>
+</section>
+
+<!-- SENTENCE -->
+<style>#snWords{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#snWords button{border:none;background:var(--sky);border-radius:14px;padding:10px 14px;font-size:34px;font-weight:600;min-height:60px}</style>
+<section class="screen" id="sent">
+  <div class="top"><button class="back" data-go="home" aria-label="Back to home">‹</button><h1 style="font-size:26px;font-weight:800">Read the sentence</h1></div>
+  <div class="card" style="border:3px solid var(--ink);padding:22px 12px"><div id="snWords"></div></div>
+  <div class="sub" style="text-align:center">Tap a word if she needs help</div>
+  <button class="btn" id="snHear">🔊 Hear the sentence</button>
+  <div class="card" style="margin-top:auto">
+    <div class="sub" style="text-align:center;margin-bottom:10px">Grown-up: did she read it?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <button class="btn nope" id="snNo">✕ Try again</button>
+      <button class="btn yes" id="snYes">✓ Got it</button>
+    </div>
+  </div>
+</section>
+
+<!-- RECORD SOUNDS -->
+<style>.rrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #DDE6F5}.rrow b{font-size:28px;width:70px}.rrow button{min-height:46px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-weight:600;padding:0 12px;font-size:15px}.rrow .ok{color:var(--ok);font-weight:600;font-size:14px;flex:1}</style>
+<section class="screen" id="rec" style="background:#fff">
+  <div class="top"><button class="back" data-go="parent" aria-label="Back to parent corner" style="background:var(--sky)">‹</button><h1 style="font-size:26px;font-weight:800">Record the sounds</h1></div>
+  <div class="sub">Say only the pure sound, short and clear: "mmm", not "em" or "muh". Each recording stops by itself after 2 seconds. The hint shows a word with that sound.</div>
+  <div id="recList"></div>
+</section>
+
 <!-- DONE -->
 <section class="screen" id="done" style="align-items:center;justify-content:center;text-align:center">
   <div style="font-size:90px">🎉</div>
@@ -164,9 +200,10 @@ h1,h2{font-family:'Baloo 2',sans-serif;margin:0;line-height:1.15}
     <h2 style="font-size:20px">Settings</h2>
     <div class="row"><label for="pLen">Words per session</label><select id="pLen"><option>5</option><option>10</option><option>15</option></select></div>
     <div class="row"><label for="pVoice">Voice speed</label><select id="pVoice"><option value="0.6">Slow</option><option value="0.8">Normal</option><option value="1">Fast</option></select></div>
+    <div class="row" id="pRecRow" style="display:none"><span>Letter sounds in your own voice</span><button class="btn" data-go="rec" style="min-height:44px">Record sounds</button></div>
     <div class="row"><span>Start again from zero</span><button class="btn" id="pReset" style="min-height:44px">Reset progress</button></div>
   </div>
-  <div class="sub" style="font-size:14px">Letter sounds are spoken by this device's built-in voice, so some are only approximate. Progress is saved on this device only.</div>
+  <div class="sub" style="font-size:14px">Until you record them, letter sounds are spoken by this device's built-in voice, so some are only approximate. Progress is saved on this device only.</div>
 </section>
 
 <div id="confetti" style="position:fixed;inset:0;pointer-events:none;overflow:hidden"></div>
@@ -178,18 +215,33 @@ const LEVELS=[
 {name:'3 sounds',eg:'cat, sun, pin',words:'cat sat mat pat hat bat rat fan man pan can van ran tap map cap nap lap bag tag wag dad sad mad jam ham pen hen ten men bed red fed leg peg net wet jet pet vet web pin tin bin win fin sit hit bit fit lip tip zip dip pig dig big wig kid lid six mix dog log fog hop top mop pop hot pot dot cot box fox sun run bun fun bus cup pup mug bug hug rug jug nut cut hut mud tub'},
 {name:'4 sounds',eg:'frog, stop, hand',words:'frog stop spot flag clap crab drum plug swim slip trip grab flat step spin snap skip sled plum glad twin trap drop club flip slug snip stem pram grin hand sand band land pond bend send wind jump bump lamp camp damp tent dent went nest best rest vest west fast last mist list lost dust must milk silk help gift lift soft belt melt desk mask task gulp bulb golf held kept wept'},
 {name:'5 sounds',eg:'stamp, plant, crisp',words:'stamp plant crisp frost blend spend stand brand grand print stump clamp tramp crust trust twist drift swift slept crept blast blunt grunt spilt scalp stomp plump clump grasp clasp blond spent slump craft draft cramp trend brisk flint glint stunt'},
-{name:'Two letters, one sound',eg:'ship, chat, rain',words:'sh-i-p sh-o-p sh-e-d sh-u-t f-i-sh d-i-sh w-i-sh r-u-sh c-a-sh sh-e-ll ch-i-p ch-o-p ch-i-n ch-a-t r-i-ch m-u-ch s-u-ch l-u-n-ch b-e-n-ch th-i-n th-a-t th-i-s th-e-m w-i-th m-o-th b-a-th p-a-th d-u-ck s-o-ck r-o-ck k-i-ck p-a-ck n-e-ck b-a-ck l-o-ck s-i-ng r-i-ng k-i-ng l-o-ng s-o-ng w-i-ng b-e-ll h-i-ll d-o-ll o-ff m-e-ss b-u-zz r-ai-n t-ai-l s-ai-l n-ai-l m-ai-n w-ai-t p-ai-n f-ee-t s-ee b-ee t-r-ee s-l-ee-p g-r-ee-n k-ee-p w-ee-k s-ee-d n-ee-d m-oo-n f-oo-d z-oo b-oo-t s-p-oo-n r-oo-m c-oo-l p-oo-l b-oa-t c-oa-t g-oa-t r-oa-d s-oa-p t-oa-d c-ar f-ar j-ar s-t-ar p-ar-k d-ar-k f-ar-m c-ar-d'}
+{name:'Two letters, one sound',eg:'ship, chin, ring',words:'sh-i-p sh-o-p sh-e-d sh-u-t f-i-sh d-i-sh w-i-sh r-u-sh c-a-sh sh-e-ll ch-i-p ch-o-p ch-i-n ch-a-t r-i-ch m-u-ch s-u-ch l-u-n-ch b-e-n-ch th-i-n th-a-t th-i-s th-e-m w-i-th m-o-th b-a-th p-a-th d-u-ck s-o-ck r-o-ck k-i-ck p-a-ck n-e-ck b-a-ck l-o-ck s-i-ng r-i-ng k-i-ng l-o-ng s-o-ng w-i-ng p-i-nk s-i-nk w-i-nk th-i-nk b-a-nk qu-i-ck qu-i-z qu-i-t b-e-ll h-i-ll d-o-ll o-ff m-e-ss b-u-zz'},
+{name:'Long vowel sounds',eg:'play, night, moon',words:'d-ay p-l-ay m-ay s-ay w-ay s-p-r-ay t-r-ay s-ee t-r-ee g-r-ee-n s-l-ee-p k-ee-p f-ee-t w-ee-k s-ee-d n-ee-d b-ee h-igh n-igh-t l-igh-t f-r-igh-t b-r-igh-t m-igh-t s-igh-t r-igh-t b-l-ow s-n-ow s-l-ow sh-ow l-ow g-r-ow z-oo m-oo-n f-oo-d b-oo-t s-p-oo-n r-oo-m c-oo-l p-oo-l c-ar s-t-ar p-ar-k d-ar-k f-ar-m c-ar-d sh-ar-p h-ar-d f-or s-or-t sh-or-t h-or-n f-or-k s-p-or-t f-air h-air ch-air s-t-air-s g-ir-l b-ir-d th-ir-d d-ir-t sh-ir-t f-ir-s-t ou-t sh-ou-t l-ou-d m-ou-th r-ou-n-d f-ou-n-d c-l-ou-d b-oy t-oy j-oy e-n-j-oy'},
+{name:'Tricky words',eg:'the, said, was',tricky:true,words:'the I to no go he she we me be was my you said are of they her all'},
+{name:'Alien words',eg:'vap, zog, blim',alien:true,words:'vap zog kem jub mip lod fep nug wib yad dax hig tob pim reb voz blim frep snop clud trab plig grum stib flon skeb yent mulp fisk gomp hend jund zilt'}
 ].map(l=>({...l,words:l.words.split(' ')}));
 // what the device voice says for each sound (approximate)
-const SOUND={a:'aah',e:'eh',i:'ih',o:'awe',u:'uh',s:'sss',t:'tuh',p:'puh',n:'nnn',m:'mmm',d:'duh',g:'guh',c:'kuh',k:'kuh',r:'rrr',h:'huh',b:'buh',f:'fff',l:'lll',j:'juh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz',qu:'kwuh',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ng:'ing',ll:'lll',ff:'fff',ss:'sss',zz:'zzz',ai:'ay',ee:'ee',oo:'ooh',oa:'oh',ar:'are'};
+const SOUND={a:'aah',e:'eh',i:'ih',o:'awe',u:'uh',s:'sss',t:'tuh',p:'puh',n:'nnn',m:'mmm',d:'duh',g:'guh',c:'kuh',k:'kuh',r:'rrr',h:'huh',b:'buh',f:'fff',l:'lll',j:'juh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz',qu:'kwuh',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ng:'ing',ll:'lll',ff:'fff',ss:'sss',zz:'zzz',ay:'ay',ee:'ee',igh:'eye',ow:'oh',oo:'ooh',ar:'are',or:'or',air:'air',ir:'er',ou:'ow',oy:'oy',nk:'ink'};
+const HINT={a:'apple',e:'egg',i:'in',o:'on',u:'up',s:'sun',t:'tap',p:'pan',n:'net',m:'man',d:'dog',g:'go',c:'cat',k:'kit',r:'red',h:'hat',b:'bat',f:'fan',l:'leg',j:'jam',v:'van',w:'wet',x:'box',y:'yes',z:'zip',qu:'quick',sh:'ship',ch:'chip',th:'thin',ck:'duck',ng:'ring',nk:'pink',ll:'bell',ff:'off',ss:'mess',zz:'buzz',ay:'play',ee:'see',igh:'night',ow:'snow',oo:'moon',ar:'car',or:'fork',air:'chair',ir:'bird',ou:'out',oy:'toy'};
 const PIC={cat:'🐱',hat:'🎩',bat:'🦇',rat:'🐀',man:'👨',pan:'🍳',van:'🚐',map:'🗺️',cap:'🧢',bag:'👜',pen:'🖊️',hen:'🐔',bed:'🛏️',leg:'🦵',net:'🥅',jet:'✈️',web:'🕸️',pin:'📌',pig:'🐷',lip:'👄',dog:'🐶',fox:'🦊',box:'📦',sun:'☀️',bus:'🚌',cup:'🥤',mug:'☕',bug:'🐛',nut:'🥜',hug:'🤗',ten:'🔟',zip:'🤐',frog:'🐸',flag:'🚩',crab:'🦀',drum:'🥁',plug:'🔌',hand:'✋',lamp:'💡',tent:'⛺',nest:'🪺',milk:'🥛',gift:'🎁',mask:'🎭',wind:'🌬️',swim:'🏊',clap:'👏',plant:'🪴',ship:'🚢',fish:'🐟',duck:'🦆',sock:'🧦',rock:'🪨',ring:'💍',king:'🤴',bell:'🔔',rain:'🌧️',tree:'🌳',bee:'🐝',moon:'🌙',spoon:'🥄',boat:'⛵',goat:'🐐',soap:'🧼',car:'🚗',star:'⭐',shell:'🐚',lock:'🔒',feet:'🦶',zoo:'🦁',boot:'🥾',coat:'🧥',jar:'🫙',chin:'🧔',bath:'🛁',sleep:'😴',farm:'🚜',food:'🍲',doll:'🪆',shop:'🏪'};
 const LETTERS=[
-['s','sun ☀️','sock 🧦','snake 🐍'],['a','apple 🍎','ant 🐜','axe 🪓'],['t','tent ⛺','tiger 🐯','tap 🚰'],['p','pig 🐷','pen 🖊️','pan 🍳'],['i','insect 🐞','ink 🖋️','iguana 🦎'],['n','nest 🪺','nut 🥜','nose 👃'],
-['m','moon 🌙','milk 🥛','monkey 🐒'],['d','dog 🐶','duck 🦆','drum 🥁'],['g','goat 🐐','gift 🎁','grapes 🍇'],['o','octopus 🐙','orange 🍊','ox 🐂'],['c','cat 🐱','car 🚗','cup 🥤'],['k','king 🤴','key 🔑','kite 🪁'],
-['e','egg 🥚','elephant 🐘','envelope ✉️'],['u','umbrella ☂️','up ⬆️','upside-down 🙃'],['r','rain 🌧️','ring 💍','rabbit 🐰'],['h','hat 🎩','hen 🐔','hand ✋'],['b','bus 🚌','bee 🐝','ball ⚽'],['f','fish 🐟','fox 🦊','frog 🐸'],
-['l','lamp 💡','lion 🦁','leg 🦵'],['j','jar 🫙','jet ✈️','juice 🧃'],['v','van 🚐','vest 🦺','violin 🎻'],['w','web 🕸️','watch ⌚','worm 🪱'],['x','box 📦','fox 🦊','six 6️⃣'],['y','yo-yo 🪀','yellow 💛','yarn 🧶'],
-['z','zebra 🦓','zoo 🦁','zero 0️⃣'],['qu','queen 👸','question ❓','quack 🦆'],['sh','ship 🚢','shell 🐚','shoe 👟'],['ch','cheese 🧀','chick 🐥','chair 🪑'],['th','thumb 👍','three 3️⃣','thunder ⛈️']
-].map(([g,...w])=>({g,words:w.map(x=>{const i=x.lastIndexOf(' ');return{w:x.slice(0,i),e:x.slice(i+1)}})}));
+['m','moon 🌙','milk 🥛','monkey 🐒'],['a','apple 🍎','ant 🐜','axe 🪓'],['s','sun ☀️','sock 🧦','snake 🐍'],['d','dog 🐶','duck 🦆','drum 🥁'],['t','tent ⛺','tiger 🐯','tap 🚰'],
+['i','insect 🐞','ink 🖋️','iguana 🦎'],['n','nest 🪺','nut 🥜','nose 👃'],['p','pig 🐷','pen 🖊️','pan 🍳'],['g','goat 🐐','gift 🎁','grapes 🍇'],['o','octopus 🐙','orange 🍊','ox 🐂'],
+['c','cat 🐱','car 🚗','cup 🥤'],['k','king 🤴','key 🔑','kite 🪁'],['u','umbrella ☂️','up ⬆️','upside-down 🙃'],['b','bus 🚌','bee 🐝','ball ⚽'],
+['f','fish 🐟','fox 🦊','frog 🐸'],['e','egg 🥚','elephant 🐘','envelope ✉️'],['l','lamp 💡','lion 🦁','leg 🦵'],['h','hat 🎩','hen 🐔','hand ✋'],['sh','ship 🚢','shell 🐚','shoe 👟'],
+['r','rain 🌧️','ring 💍','rabbit 🐰'],['j','jar 🫙','jet ✈️','juice 🧃'],['v','van 🚐','vest 🦺','violin 🎻'],['y','yo-yo 🪀','yellow 💛','yarn 🧶'],['w','web 🕸️','watch ⌚','worm 🪱'],
+['th','thumb 👍','three 3️⃣','thunder ⛈️'],['z','zebra 🦓','zoo 🦁','zero 0️⃣'],['ch','cheese 🧀','chick 🐥','chair 🪑'],['qu','queen 👸','question ❓','quack 🦆'],
+['x:end','box 📦','fox 🦊','six 6️⃣'],['ng:end','ring 💍','king 🤴','wing 🪽'],['nk:end','pink 🩷','bank 🏦','sink 🚰'],
+['ay:has','play 🛝','hay 🌾','day 📅'],['ee:has','tree 🌳','bee 🐝','feet 🦶'],['igh:has','night 🌃','light 💡','right ➡️'],['ow:has','snow ❄️','bow 🎀','crow 🐦'],['oo:has','moon 🌙','spoon 🥄','zoo 🦁'],
+['ar:has','car 🚗','star ⭐','farm 🚜'],['or:has','fork 🍴','horn 📯','corn 🌽'],['air:has','chair 🪑','hair 💇','stairs 🪜'],['ir:has','bird 🐦','girl 👧','shirt 👕'],['ou:has','cloud ☁️','mouth 👄','house 🏠'],['oy:has','boy 👦','toy 🧸','joy 😄']
+].map(([k,...w])=>{const[g,kind='start']=k.split(':');return{g,kind,words:w.map(x=>{const i=x.lastIndexOf(' ');return{w:x.slice(0,i),e:x.slice(i+1)}})}});
+const SAFE=[['sun','☀️'],['cat','🐱'],['dog','🐶'],['bus','🚌'],['hat','🎩'],['bed','🛏️']].map(([w,e])=>({w,e}));
+const SENT=[
+['a cat sat on a mat','the dog is in the mud','a red hen sat in a box','a big bug is on the rug','the man had a hot pan','mum got a red cup'],
+['a frog can jump in a pond','the crab hid in the sand','stop and help the man','the tent is damp','I lost my best hat'],
+['I can stamp on the crisp frost','the plant is in the pond','he slept in a tent'],
+['the fish is in the shop','a duck sat on a rock','the king had a long song','she will ring the bell'],
+['I can see the moon at night','the girl had a toy car','a bird sat high in the tree','we play in the park all day']];
 const STICKERS='🦄 🐼 🌈 🦋 🍦 🐬 🚀 🎈 🐧 🌻 🧁 🦁 🐙 🎠 🍓 🐢 🪁 🐨 🍭 🦊 🐝 🌟 🐳 🎨 🐰 🍉 🦜 🏰 🐞 👑'.split(' ');
 
 // ---------- state ----------
@@ -203,6 +255,7 @@ const plain=w=>w.replace(/-/g,'');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // ---------- voice ----------
+let seq=0;
 function speak(text,rate){
   if(window.AndroidTTS){try{AndroidTTS.speak(String(text),rate||S.rate)}catch(e){}return}
   try{
@@ -213,16 +266,29 @@ function speak(text,rate){
     if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=rate||S.rate;sy.speak(u);
   }catch(e){}
 }
-const saySound=g=>speak(SOUND[g]||g,Math.min(S.rate,0.8));
-const sayWord=w=>speak(plain(w));
-const saySlow=w=>speak(parts(w).map(g=>SOUND[g]||g).join('. ')+'. '+plain(w),0.6);
+const REC=window.AndroidRec||null;
+const hasRec=g=>{try{return!!(REC&&REC.has(g))}catch(e){return false}};
+function quiet(){try{if(window.AndroidTTS)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){}}
+function sound(g){if(hasRec(g)){quiet();REC.play(g)}else speak(SOUND[g]||g,Math.min(S.rate,0.8))}
+const saySound=g=>{seq++;sound(g)};
+const sayWord=w=>{seq++;speak(plain(w))};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function saySlow(w){
+  const me=++seq;
+  for(const g of parts(w)){if(me!==seq)return;sound(g);await wait(950)}
+  if(me===seq)speak(plain(w),0.7);
+}
 
 // ---------- navigation ----------
-function go(id){
-  try{window.AndroidTTS?AndroidTTS.stop():speechSynthesis.cancel()}catch(e){}
+function show(id){
+  seq++;quiet();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   window.scrollTo(0,0);
-  ({home:drawHome,teach:drawTeach,read:()=>startSession('read'),spell:()=>startSession('spell'),stickers:drawStickers,parent:drawParent}[id]||(()=>{}))();
+}
+function go(id){
+  if(id==='lesson')return startLesson();
+  lesson=null;show(id);
+  ({home:drawHome,teach:drawTeach,read:()=>startSession('read'),spell:()=>startSession('spell'),stickers:drawStickers,parent:drawParent,rec:drawRec}[id]||(()=>{}))();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
@@ -251,12 +317,12 @@ function drawTeach(){
   const L=LETTERS[S.letterIdx],snd=SOUND[L.g];
   const strip=$('letterStrip');strip.innerHTML='';
   LETTERS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.g;b.className=(i===S.letterIdx?'cur':S.letters.includes(x.g)?'done':'');b.onclick=()=>{S.letterIdx=i;save();drawTeach()};strip.appendChild(b);if(i===S.letterIdx)setTimeout(()=>b.scrollIntoView({inline:'center',block:'nearest'}),0)});
-  const ends=L.g==='x';
-  $('tSay').innerHTML=`This is <b style="font-size:26px">${L.g}</b>. Listen to its sound, like ${ends?'at the end of':'at the start of'} <b>${L.words[0].w}</b>.`;
-  $('tHear').onclick=()=>speak(`${snd}. ${snd}. Like in ${L.words[0].w}.`,0.7);
+  const ends=L.kind==='end',has=L.kind==='has';
+  $('tSay').innerHTML=`This is <b style="font-size:26px">${L.g}</b>. Listen to its sound, like ${has?'in':ends?'at the end of':'at the start of'} <b>${L.words[0].w}</b>.`;
+  $('tHear').onclick=async()=>{if(hasRec(L.g)){const me=++seq;sound(L.g);await wait(1100);if(me!==seq)return;sound(L.g);await wait(1100);if(me===seq)speak('Like in '+L.words[0].w)}else{seq++;speak(`${snd}. ${snd}. Like in ${L.words[0].w}.`,0.7)}};
   // trace canvas
   const cv=$('trace');tctx=cv.getContext('2d');
-  const clear=()=>{tctx.clearRect(0,0,cv.width,cv.height);tctx.fillStyle='#DDE6F5';tctx.font='600 190px Lexend, sans-serif';tctx.textAlign='center';tctx.textBaseline='middle';tctx.fillText(L.g,cv.width/2,cv.height/2-8)};
+  const clear=()=>{tctx.clearRect(0,0,cv.width,cv.height);tctx.fillStyle='#DDE6F5';tctx.font='600 '+(L.g.length>2?130:L.g.length>1?160:190)+'px Lexend, sans-serif';tctx.textAlign='center';tctx.textBaseline='middle';tctx.fillText(L.g,cv.width/2,cv.height/2-8)};
   clear();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(clear);
   $('tClear').onclick=clear;
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
@@ -267,10 +333,11 @@ function drawTeach(){
   $('tWords').innerHTML='';
   L.words.forEach(x=>{const b=document.createElement('button');b.className='pic';b.innerHTML=`<span>${x.e}</span>${x.w}`;b.onclick=()=>speak(x.w);$('tWords').appendChild(b)});
   // quick check
-  $('qPrompt').textContent=ends?'Which one ends with this sound?':'Which one starts with this sound?';
+  $('qPrompt').textContent=has?'Which one has this sound?':ends?'Which one ends with this sound?':'Which one starts with this sound?';
   $('qMsg').textContent='';
   const right=L.words[Math.random()*3|0];
-  const others=shuffle(LETTERS.filter(x=>x.g!=='x'&&x.g!==L.g&&x.g[0]!==L.g[0]&&!(L.g==='c'&&x.g==='k')&&!(L.g==='k'&&(x.g==='c'||x.g==='qu'))&&!(L.g==='qu'&&(x.g==='k'||x.g==='c'))&&!(ends&&(x.g==='f'||x.g==='b')))).slice(0,2).map(x=>x.words[Math.random()*3|0]);
+  const clash={c:['k','qu'],k:['c','qu'],qu:['c','k']}[L.g]||[];
+  const others=L.kind!=='start'?shuffle(SAFE).slice(0,2):shuffle(LETTERS.filter(x=>x.kind==='start'&&x.g!==L.g&&x.g[0]!==L.g[0]&&!clash.includes(x.g))).slice(0,2).map(x=>x.words[Math.random()*3|0]);
   $('tQuiz').innerHTML='';
   shuffle([right,...others]).forEach(x=>{const b=document.createElement('button');b.className='pic';b.innerHTML=`<span>${x.e}</span>${x.w}`;
     b.onclick=()=>{if(x===right){b.classList.add('good');$('qMsg').textContent='Yes! '+x.w+'. You got a star!';speak('Yes! '+x.w);if(!S.letters.includes(L.g)){S.letters.push(L.g);addStar();confetti()}save();$('tQuiz').querySelectorAll('button').forEach(q=>q.disabled=true)}else{b.classList.add('bad');$('qMsg').textContent='Listen again and have another go.';saySound(L.g)}};
@@ -279,42 +346,79 @@ function drawTeach(){
 }
 
 // ---------- read / spell sessions ----------
-let Q=[],qi=0,mode='',cur='',pos=0,earned=0,newSticker=false,missed=false;
-function pickWords(m){
-  const all=LEVELS[S.level].words,done=S[m];
+let Q=[],qi=0,mode='',cur='',pos=0,earned=0,newSticker=false,missed=false,lesson=null;
+const lvl=()=>LEVELS[S.level]||LEVELS[0];
+function pickWords(m,n){
+  // alien words are for reading only, so spelling falls back to the first two levels
+  const all=(m==='spell'&&lvl().alien)?[...LEVELS[0].words,...LEVELS[1].words]:lvl().words,done=S[m];
   const tricky=shuffle(all.filter(w=>S.miss[w]>0)).slice(0,3);
   const fresh=shuffle(all.filter(w=>!done[w]&&!tricky.includes(w)));
   const old=shuffle(all.filter(w=>done[w]&&!tricky.includes(w)));
-  return shuffle([...tricky,...fresh,...old].slice(0,S.len));
+  return shuffle([...tricky,...fresh,...old].slice(0,n||S.len));
 }
-function startSession(m){mode=m;Q=pickWords(m);qi=0;earned=0;newSticker=false;m==='read'?showRead():showSpell()}
+function startSession(m,n){mode=m;Q=pickWords(m,n);qi=0;if(!lesson){earned=0;newSticker=false}m==='read'?showRead():showSpell()}
 function progress(){const p=m=>{$(m+'Bar').style.width=(qi/Q.length*100)+'%';$(m+'Count').textContent=Math.min(qi+1,Q.length)+' / '+Q.length};p(mode==='read'?'r':'s')}
 function finish(){
+  if(lesson&&lesson.length)return nextStage();
+  lesson=null;
   $('dMsg').textContent=`You earned ${earned} star${earned===1?'':'s'} today.`;
   $('dSticker').textContent=newSticker?'You unlocked a new sticker! '+STICKERS[Math.min(Math.floor(S.stars/10),STICKERS.length)-1]:'';
-  go('done');confetti();speak('Well done!');
+  show('done');confetti();speak('Well done!');
 }
 function nextWord(){if(!$(mode).classList.contains('on'))return;qi++;if(qi>=Q.length)return finish();mode==='read'?showRead():showSpell()}
 function win(){S[mode][cur]=(S[mode][cur]||0)+1;if(!missed&&S.miss[cur])S.miss[cur]--;earned++;if(addStar())newSticker=true;save();confetti()}
+
+// ---------- today's lesson: speed sounds, read, spell, sentence ----------
+function startLesson(){lesson=['speed','read','spell','sent'];earned=0;newSticker=false;nextStage()}
+function nextStage(){
+  const st=lesson.shift();show(st);
+  if(st==='speed')startSpeed();else if(st==='sent')startSent();else startSession(st,5);
+}
+let spQ=[],spi=0;
+function startSpeed(){
+  const known=LETTERS.filter(l=>S.letters.includes(l.g)).map(l=>l.g);
+  const pool=known.length>=4?known:LETTERS.slice(0,6).map(l=>l.g);
+  spQ=shuffle(pool).slice(0,6);spi=0;showSpeed();
+}
+function showSpeed(){$('spCard').textContent=spQ[spi];$('spBar').style.width=(spi/spQ.length*100)+'%';$('spCount').textContent=(spi+1)+' / '+spQ.length}
+$('spCard').onclick=()=>saySound(spQ[spi]);
+$('spNext').onclick=()=>{spi++;if(spi>=spQ.length)return finish();showSpeed()};
+let sentence='';
+function startSent(){
+  const set=SENT[S.level]||SENT[0];sentence=set[Math.random()*set.length|0];
+  $('snWords').innerHTML='';$('snYes').disabled=false;
+  sentence.split(' ').forEach(w=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>{seq++;speak(w)};$('snWords').appendChild(b)});
+}
+$('snHear').onclick=()=>{seq++;speak(sentence,0.7)};
+$('snNo').onclick=()=>{seq++;speak(sentence,0.6)};
+$('snYes').onclick=()=>{$('snYes').disabled=true;earned++;if(addStar())newSticker=true;save();confetti();setTimeout(()=>{if($('sent').classList.contains('on'))finish()},1200)};
 
 function showRead(){
   cur=Q[qi];missed=false;progress();
   $('rPic').textContent='';$('rMsg').textContent='Grown-up: did she read it right?';
   $('rYes').disabled=$('rNo').disabled=false;
   const t=$('rTiles');t.innerHTML='';
-  parts(cur).forEach(g=>{const b=document.createElement('button');b.className='tile';b.textContent=g;if(g.length>1)b.style.fontSize='40px';b.onclick=()=>{b.classList.add('hit');saySound(g)};t.appendChild(b)});
+  const whole=lvl().tricky&&lvl().words.includes(cur);
+  $('rHead').textContent=whole?'Tricky word: just know it':lvl().alien?'Alien word: sound it out':'Tap each sound, then say the word';
+  (whole?[cur]:parts(cur)).forEach(g=>{
+    const w=document.createElement('div');w.className='tw';if(whole)w.style.maxWidth='240px';
+    const b=document.createElement('button');b.className='tile';b.textContent=g;if(g.length>1)b.style.fontSize=g.length>2?'32px':'40px';if(whole)b.style.fontSize='52px';
+    b.onclick=()=>{b.classList.add('hit');whole?sayWord(cur):saySound(g)};
+    const m=document.createElement('i');m.className=whole?'':(g.length>1?'dash':'dot');
+    w.append(b,m);t.appendChild(w)});
 }
-$('rSlow').onclick=()=>saySlow(cur);
+const isWhole=()=>lvl().tricky&&lvl().words.includes(cur);
+$('rSlow').onclick=()=>isWhole()?sayWord(cur):saySlow(cur);
 $('rWord').onclick=()=>sayWord(cur);
-$('rNo').onclick=()=>{missed=true;S.miss[cur]=(S.miss[cur]||0)+1;save();$('rMsg').textContent='Nearly! Tap the sounds again, then blend them.';$('rTiles').querySelectorAll('button').forEach(b=>b.classList.remove('hit'));saySlow(cur)};
+$('rNo').onclick=()=>{missed=true;S.miss[cur]=(S.miss[cur]||0)+1;save();$('rMsg').textContent='Nearly! Tap the sounds again, then blend them.';$('rTiles').querySelectorAll('button').forEach(b=>b.classList.remove('hit'));isWhole()?sayWord(cur):saySlow(cur)};
 $('rYes').onclick=()=>{$('rYes').disabled=$('rNo').disabled=true;win();$('rPic').textContent=PIC[plain(cur)]||'⭐';$('rMsg').textContent='Great reading!';sayWord(cur);setTimeout(nextWord,1700)};
 
 function showSpell(){
   cur=Q[qi];pos=0;missed=false;progress();$('sMsg').textContent='';
-  const g=parts(cur);
+  const g=parts(cur);const whole=isWhole();
   $('sSlots').innerHTML=g.map((_,i)=>`<div class="slot${i===0?' next':''}"></div>`).join('');
-  const lvl4=S.level===3;
-  const pool=shuffle([...'aeiou',...(lvl4?['sh','ch','th','ck','ng','ai','ee','oo','oa','ar']:[]),...'bcdfghklmnprstw']).filter(x=>!g.includes(x));
+  const lvl4=!whole&&g.some(x=>x.length>1);
+  const pool=shuffle([...'aeiou',...(lvl4?(S.level===4?['ay','ee','igh','ow','oo','ar','or','ir','ou','oy']:['sh','ch','th','ck','ng','nk','qu']):[]),...'bcdfghklmnprstw',...(whole?['y','I']:[])]).filter(x=>!g.includes(x));
   const vow=['a','e','i','o','u'].filter(x=>!g.includes(x)).slice(0,2);
   const keys=shuffle([...new Set([...g,...vow,...pool])].slice(0,8)).sort();
   $('sKeys').innerHTML='';
@@ -327,18 +431,18 @@ function tapKey(k){
   const g=parts(cur),slots=$('sSlots').children,s=slots[pos];
   if(k===g[pos]){
     s.textContent=k;s.className='slot ok';pos++;$('sMsg').textContent='';$('sMsg').style.color='';
-    if(pos<g.length){slots[pos].className='slot next';saySound(k)}
+    if(pos<g.length){slots[pos].className='slot next';if(!isWhole())saySound(k)}
     else{lockKeys=true;win();$('sMsg').textContent='You spelled '+plain(cur)+'! '+(PIC[plain(cur)]||'⭐');sayWord(cur);setTimeout(()=>{lockKeys=false;nextWord()},1700)}
   }else{
     if(!missed){missed=true;S.miss[cur]=(S.miss[cur]||0)+1;save()}
     s.textContent=k;s.className='slot bad';lockKeys=true;
-    $('sMsg').style.color='#8F2012';$('sMsg').textContent='Not that one. Listen to sound '+(pos+1)+' again.';
-    saySound(g[pos]);
+    $('sMsg').style.color='#8F2012';$('sMsg').textContent=isWhole()?'Not that one. Listen to the word again.':'Not that one. Listen to sound '+(pos+1)+' again.';
+    isWhole()?sayWord(cur):saySound(g[pos]);
     setTimeout(()=>{s.textContent='';s.className='slot next';lockKeys=false},900);
   }
 }
 $('sPlay').onclick=()=>sayWord(cur);
-$('sSlow').onclick=()=>saySlow(cur);
+$('sSlow').onclick=()=>isWhole()?sayWord(cur):saySlow(cur);
 
 // ---------- stickers ----------
 function drawStickers(){
@@ -355,10 +459,33 @@ function drawParent(){
   $('pTricky').innerHTML=t.length?t.map(([w,n])=>`<div class="row" style="background:var(--sky);border-radius:14px;padding:0 14px;margin-bottom:8px"><b style="font-size:20px">${plain(w)}</b><span class="sub" style="font-size:14px">missed ${n} time${n===1?'':'s'}</span></div>`).join(''):'<div class="sub">Nothing yet. Missed words will show here.</div>';
   $('pLen').value=S.len;$('pVoice').value=S.rate;
   resetArmed=false;$('pReset').textContent='Reset progress';
+  $('pRecRow').style.display=REC?'flex':'none';
 }
 $('pLen').onchange=e=>{S.len=+e.target.value;save()};
 $('pVoice').onchange=e=>{S.rate=+e.target.value;save();speak('This is how fast I talk.')};
 $('pReset').onclick=()=>{if(!resetArmed){resetArmed=true;$('pReset').textContent='Tap again to confirm';return}S={stars:0,level:0,read:{},spell:{},miss:{},letters:[],letterIdx:0,len:S.len,rate:S.rate};save();drawParent()};
+
+// ---------- record the letter sounds (Android app only) ----------
+let recBusy=false;
+function drawRec(){
+  const list=$('recList');list.innerHTML='';
+  Object.keys(SOUND).forEach(g=>{
+    const row=document.createElement('div');row.className='rrow';
+    const ok=hasRec(g);
+    row.innerHTML=`<b>${g}</b><span class="ok">${ok?'✓ recorded':'<span class="sub" style="font-weight:400">as in '+(HINT[g]||'')+'</span>'}</span>`;
+    const r=document.createElement('button');r.textContent=ok?'Redo':'● Record';
+    r.onclick=()=>{
+      if(recBusy||!REC)return;
+      let started=false;try{started=REC.start(g)}catch(e){}
+      if(!started){r.textContent='Allow mic, tap again';return}
+      recBusy=true;r.textContent='Recording…';r.style.background='#FBDAD4';
+      setTimeout(()=>{try{REC.stop()}catch(e){}recBusy=false;setTimeout(()=>{if($('rec').classList.contains('on'))drawRecKeep()},350)},2000);
+    };
+    row.appendChild(r);
+    if(ok){const p=document.createElement('button');p.textContent='▶';p.setAttribute('aria-label','Play '+g);p.onclick=()=>{try{REC.play(g)}catch(e){}};row.appendChild(p)}
+    list.appendChild(row)});
+}
+function drawRecKeep(){const y=window.scrollY;drawRec();window.scrollTo(0,y)}
 
 try{speechSynthesis.getVoices()}catch(e){}
 drawHome();
